@@ -1,323 +1,747 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My summary | SMART Patient App</title>
-  <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkinWise | Your Skincare Companion</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/build/fhir-client.js"></script>
+
   <style>
-    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 40rem; line-height: 1.45; padding: 0 1rem; }
-    section { margin-top: 1.5rem; }
-    h2 { font-size: 1.1rem; margin-bottom: 0.3rem; }
-    ul { margin: 0.2rem 0 0; padding-left: 1.2rem; }
-    button, textarea { font: inherit; }
-    textarea { width: 100%; min-height: 6rem; }
-    .error { color: #8a1f1f; }
-    .muted { color: #444; }
-    #qr { display: none; margin-top: 0.75rem; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f7f5ef;
+      color: #303b32;
+      line-height: 1.6;
+    }
+
+    header {
+      background: #e5e9df;
+      padding: 28px 8%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 27px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      color: #425b48;
+    }
+
+    header p {
+      color: #647266;
+      font-size: 13px;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: 35px auto;
+      padding: 0 20px;
+    }
+
+    .welcome {
+      margin-bottom: 25px;
+    }
+
+    h1 {
+      font-size: 30px;
+      margin-bottom: 8px;
+      color: #425b48;
+    }
+
+    h2 {
+      font-size: 20px;
+      margin-bottom: 14px;
+      color: #425b48;
+    }
+
+    .subtitle {
+      color: #68736a;
+    }
+
+    .card {
+      background: white;
+      border: 1px solid #e6e8df;
+      border-radius: 14px;
+      padding: 25px;
+      margin-bottom: 22px;
+      box-shadow: 0 3px 12px rgba(40, 55, 40, 0.04);
+    }
+
+    .patient-info {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 15px;
+    }
+
+    .info-box {
+      background: #f5f7f1;
+      padding: 15px;
+      border-radius: 10px;
+    }
+
+    .info-box strong {
+      display: block;
+      color: #657365;
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    .concerns {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .concern {
+      border: 1px solid #d9dfd5;
+      padding: 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      background: #fafbf8;
+      color: #405343;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .concern input {
+      margin-right: 6px;
+    }
+
+    .concern:has(input:checked) {
+      background: #e5eddf;
+      border-color: #81977e;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      background: #58745c;
+      color: white;
+      padding: 12px 19px;
+      cursor: pointer;
+      font-size: 14px;
+      margin: 5px 5px 5px 0;
+    }
+
+    button:hover {
+      background: #405a44;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .secondary {
+      background: #e8ece4;
+      color: #405343;
+    }
+
+    .result {
+      background: #f5f7f1;
+      border-left: 4px solid #8da58a;
+      padding: 17px;
+      border-radius: 7px;
+      margin-top: 15px;
+    }
+
+    .result h3 {
+      color: #425b48;
+      margin-bottom: 8px;
+    }
+
+    .result ul {
+      padding-left: 20px;
+    }
+
+    .data-list {
+      color: #59665b;
+      font-size: 14px;
+      padding-left: 20px;
+    }
+
+    .status {
+      color: #657365;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    .notice {
+      background: #f7f3e9;
+      border-radius: 8px;
+      padding: 14px;
+      color: #75694d;
+      font-size: 13px;
+      margin-top: 15px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #788078;
+      font-size: 12px;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 20px;
+      }
+
+      h1 {
+        font-size: 25px;
+      }
+
+      .card {
+        padding: 18px;
+      }
+    }
   </style>
 </head>
+
 <body>
-  <main>
-    <h1>My summary</h1>
 
-    <section id="signed-out">
-      <p>Sign in as the patient. This app builds an International Patient Summary from your sandbox record, then a SMART Health Link you can scan.</p>
-      <ul>
-        <li><a href="./launch.html">Sign in</a></li>
-        <li><a href="./health.html">Health check</a></li>
-      </ul>
-    </section>
+<header>
+  <div>
+    <div class="logo">SkinWise</div>
+    <p>Personalized skincare education</p>
+  </div>
+  <p>SMART on FHIR App</p>
+</header>
 
-    <section id="record" hidden>
-      <h2>Patient</h2>
-      <p id="identity"></p>
+<main>
 
-      <h2>Problems</h2>
-      <ul id="problems"></ul>
-      <h2>Allergies</h2>
-      <ul id="allergies"></ul>
-      <h2>Medications</h2>
-      <ul id="medications"></ul>
-      <h2>Immunizations</h2>
-      <ul id="immunizations"></ul>
-      <h2>Results</h2>
-      <ul id="results"></ul>
+  <section class="welcome">
+    <h1>Your skin, understood.</h1>
+    <p class="subtitle">
+      Explore general skincare suggestions and review health
+      information available through your connected health record.
+    </p>
+  </section>
 
-      <section>
-        <h2>SMART Health Link</h2>
-        <p class="muted">Creates a SMART Health Link and hosts the encrypted summary on the public SHL demo server so you can scan right away.</p>
-        <p><button id="share" type="button">Create health link</button></p>
-        <p id="share-status" class="muted"></p>
-        <textarea id="share-link" hidden readonly></textarea>
-        <p id="qr" aria-label="QR code for the SMART Health Link"></p>
-      </section>
+  <section class="card">
+    <h2>Your Patient Information</h2>
 
-      <p><a href="./" id="sign-out">Sign out</a></p>
-    </section>
+    <div class="patient-info">
+      <div class="info-box">
+        <strong>Patient Name</strong>
+        <span id="patientName">Loading...</span>
+      </div>
 
-    <p id="error" class="error" hidden></p>
-  </main>
-  <script>
-    var params = new URLSearchParams(location.search);
-    var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
-    var summary = null;
+      <div class="info-box">
+        <strong>Patient ID</strong>
+        <span id="patientId">Loading...</span>
+      </div>
+    </div>
 
-    FHIR.oauth2.ready()
-      .then(loadSummary)
-      .then(showSummary)
-      .catch(function (error) {
-        if (cameBackFromAuth) showError(error);
-      });
+    <p class="status" id="connectionStatus">
+      Connecting to your health record...
+    </p>
+  </section>
 
-    document.getElementById("sign-out").addEventListener("click", function (event) {
-      event.preventDefault();
-      sessionStorage.clear();
-      location.href = "./";
-    });
+  <section class="card">
+    <h2>Your Skin Concerns</h2>
+    <p class="subtitle">
+      Select the concerns you would like to learn more about.
+    </p>
 
-    document.getElementById("share").addEventListener("click", function () {
-      createHealthLink(summary).catch(function (error) {
-        document.getElementById("share-status").textContent = error.message || String(error);
-      });
-    });
+    <div class="concerns">
+      <label class="concern">
+        <input type="checkbox" value="acne"> Acne
+      </label>
 
-    // The sandbox does not implement Patient/$summary. These reads are the
-    // sections of an International Patient Summary, scoped to the signed-in patient.
-    function loadSummary(client) {
-      var id = client.patient.id;
-      return Promise.all([
-        client.patient.read(),
-        search(client, "Condition", id),
-        search(client, "AllergyIntolerance", id),
-        search(client, "MedicationRequest", id),
-        search(client, "Immunization", id),
-        search(client, "Observation", id)
-      ]).then(function (rows) {
-        summary = {
-          patient: rows[0],
-          problems: rows[1],
-          allergies: rows[2],
-          medications: rows[3],
-          immunizations: rows[4],
-          results: rows[5]
-        };
-        return summary;
-      });
+      <label class="concern">
+        <input type="checkbox" value="dryness"> Dryness
+      </label>
+
+      <label class="concern">
+        <input type="checkbox" value="oiliness"> Oiliness
+      </label>
+
+      <label class="concern">
+        <input type="checkbox" value="dark spots"> Dark spots
+      </label>
+
+      <label class="concern">
+        <input type="checkbox" value="redness"> Redness
+      </label>
+
+      <label class="concern">
+        <input type="checkbox" value="sensitivity"> Sensitivity
+      </label>
+    </div>
+
+    <button onclick="generateRoutine()">
+      View My Skincare Suggestions
+    </button>
+
+    <div id="routineResults"></div>
+  </section>
+
+  <section class="card">
+    <h2>Your Available Health Information</h2>
+    <p class="subtitle">
+      The following information is retrieved from your connected
+      FHIR patient record when available.
+    </p>
+
+    <h3>Conditions</h3>
+    <ul class="data-list" id="conditionsList">
+      <li>Loading...</li>
+    </ul>
+
+    <br>
+
+    <h3>Allergies</h3>
+    <ul class="data-list" id="allergiesList">
+      <li>Loading...</li>
+    </ul>
+
+    <br>
+
+    <h3>Recent Observations</h3>
+    <ul class="data-list" id="observationsList">
+      <li>Loading...</li>
+    </ul>
+
+    <p class="status" id="recordStatus"></p>
+  </section>
+
+  <section class="card">
+    <h2>Export Your Health Summary</h2>
+    <p class="subtitle">
+      Create a FHIR document bundle containing your available
+      patient information.
+    </p>
+
+    <button onclick="downloadIPS()">
+      Download FHIR Health Summary
+    </button>
+
+    <p class="status" id="exportStatus"></p>
+
+    <div class="notice">
+      SkinWise provides general educational information only.
+      It does not diagnose skin conditions or replace advice from
+      a qualified healthcare professional. Your selected skin
+      concerns are not saved as medical diagnoses.
+    </div>
+  </section>
+
+  <button class="secondary" onclick="signOut()">
+    Sign Out
+  </button>
+
+</main>
+
+<footer>
+  SkinWise | Educational demonstration using SMART on FHIR
+</footer>
+
+<script>
+  let client = null;
+  let patient = null;
+
+  let conditions = [];
+  let allergies = [];
+  let observations = [];
+  let medications = [];
+  let immunizations = [];
+
+  // Connect to the SMART on FHIR server
+  async function initializeApp() {
+    try {
+      client = await FHIR.oauth2.ready();
+
+      patient = await client.patient.read();
+
+      const name = patient.name && patient.name.length
+        ? patient.name[0]
+        : null;
+
+      const displayName = name
+        ? [
+            ...(name.given || []),
+            name.family || ""
+          ].join(" ").trim()
+        : "Name unavailable";
+
+      document.getElementById("patientName").textContent =
+        displayName;
+
+      document.getElementById("patientId").textContent =
+        patient.id || "Unavailable";
+
+      document.getElementById("connectionStatus").textContent =
+        "Successfully connected to your health record.";
+
+      await loadHealthInformation();
+
+    } catch (error) {
+      console.error("SMART connection error:", error);
+
+      document.getElementById("connectionStatus").textContent =
+        "Unable to connect. Please launch SkinWise through the SMART sandbox.";
     }
+  }
 
-    function search(client, type, patientId) {
-      return client.request(type + "?patient=" + encodeURIComponent(patientId) + "&_count=20")
-        .then(function (bundle) {
-          return ((bundle && bundle.entry) || []).map(function (entry) { return entry.resource; }).filter(Boolean);
-        })
-        .catch(function () { return []; });
-    }
+  // Retrieve available patient resources
+  async function getResources(resourceType) {
+    try {
+      const result = await client.request(
+        resourceType + "?patient=" + encodeURIComponent(patient.id),
+        {
+          pageLimit: 2
+        }
+      );
 
-    function showSummary(data) {
-      document.getElementById("signed-out").hidden = true;
-      document.getElementById("record").hidden = false;
-      var patient = data.patient;
-      document.getElementById("identity").textContent = [
-        formatName(patient),
-        patient.gender || "gender not recorded",
-        patient.birthDate || "birth date not recorded",
-        formatAge(patient.birthDate)
-      ].join(" · ");
-      fillList("problems", data.problems, function (item) { return codeText(item.code); });
-      fillList("allergies", data.allergies, function (item) { return codeText(item.code); });
-      fillList("medications", data.medications, medicationName);
-      fillList("immunizations", data.immunizations, function (item) { return codeText(item.vaccineCode); });
-      fillList("results", data.results, resultLine);
-    }
-
-    function fillList(id, items, label) {
-      var list = document.getElementById(id);
-      list.textContent = "";
-      if (!items.length) {
-        var empty = document.createElement("li");
-        empty.textContent = "None recorded";
-        list.appendChild(empty);
-        return;
+      if (Array.isArray(result)) {
+        return result;
       }
-      items.forEach(function (item) {
-        var li = document.createElement("li");
-        li.textContent = label(item) || "Unnamed";
+
+      if (result && result.entry) {
+        return result.entry.map(item => item.resource);
+      }
+
+      return [];
+
+    } catch (error) {
+      console.warn(
+        "Could not retrieve " + resourceType,
+        error
+      );
+
+      return [];
+    }
+  }
+
+  // Load the patient's available health information
+  async function loadHealthInformation() {
+    const results = await Promise.all([
+      getResources("Condition"),
+      getResources("AllergyIntolerance"),
+      getResources("Observation"),
+      getResources("MedicationRequest"),
+      getResources("Immunization")
+    ]);
+
+    conditions = results[0];
+    allergies = results[1];
+    observations = results[2];
+    medications = results[3];
+    immunizations = results[4];
+
+    displayHealthInformation();
+  }
+
+  function displayHealthInformation() {
+    displayList(
+      "conditionsList",
+      conditions,
+      item => item.code?.text ||
+        item.code?.coding?.[0]?.display ||
+        "Condition recorded"
+    );
+
+    displayList(
+      "allergiesList",
+      allergies,
+      item => item.code?.text ||
+        item.code?.coding?.[0]?.display ||
+        "Allergy recorded"
+    );
+
+    displayList(
+      "observationsList",
+      observations.slice(0, 10),
+      item => {
+        const label =
+          item.code?.text ||
+          item.code?.coding?.[0]?.display ||
+          "Observation";
+
+        const value = item.valueQuantity
+          ? item.valueQuantity.value + " " +
+            (item.valueQuantity.unit || "")
+          : item.valueString ||
+            item.valueCodeableConcept?.text ||
+            "";
+
+        return value ? label + ": " + value : label;
+      }
+    );
+
+    document.getElementById("recordStatus").textContent =
+      "Available records loaded. Some resource types may not be supported by the connected server.";
+  }
+
+  function displayList(elementId, items, formatter) {
+    const element = document.getElementById(elementId);
+
+    element.innerHTML = "";
+
+    if (!items || items.length === 0) {
+      const li = document.createElement("li");
+      li.textContent = "No information available in this record.";
+      element.appendChild(li);
+      return;
+    }
+
+    items.forEach(item => {
+      const li = document.createElement("li");
+      li.textContent = formatter(item);
+      element.appendChild(li);
+    });
+  }
+
+  // Generate general skincare suggestions
+  function generateRoutine() {
+    const selected = Array.from(
+      document.querySelectorAll(
+        '.concerns input:checked'
+      )
+    ).map(input => input.value);
+
+    const results = document.getElementById("routineResults");
+
+    results.innerHTML = "";
+
+    if (selected.length === 0) {
+      results.textContent =
+        "Please select at least one skin concern.";
+      return;
+    }
+
+    const suggestions = {
+      acne: {
+        title: "Acne",
+        tips: [
+          "Consider a gentle, non-comedogenic cleanser.",
+          "Avoid scrubbing or picking at blemishes.",
+          "Choose non-comedogenic moisturizers and sunscreen."
+        ]
+      },
+
+      dryness: {
+        title: "Dryness",
+        tips: [
+          "Consider a gentle, fragrance-free cleanser.",
+          "Use a moisturizer to help support the skin barrier.",
+          "Avoid excessively hot water and harsh exfoliation."
+        ]
+      },
+
+      oiliness: {
+        title: "Oiliness",
+        tips: [
+          "Consider a gentle cleanser.",
+          "Choose lightweight, non-comedogenic moisturizers.",
+          "Avoid repeatedly washing or stripping the skin."
+        ]
+      },
+
+      "dark spots": {
+        title: "Dark Spots",
+        tips: [
+          "Use broad-spectrum SPF 30 or higher daily.",
+          "Avoid picking or irritating the skin.",
+          "Consider discussing persistent pigmentation with a dermatologist."
+        ]
+      },
+
+      redness: {
+        title: "Redness",
+        tips: [
+          "Consider fragrance-free skincare products.",
+          "Avoid harsh scrubs and irritating ingredients.",
+          "Seek professional advice if redness persists or worsens."
+        ]
+      },
+
+      sensitivity: {
+        title: "Sensitivity",
+        tips: [
+          "Choose gentle, fragrance-free products.",
+          "Introduce new products one at a time.",
+          "Patch test new products before regular use."
+        ]
+      }
+    };
+
+    selected.forEach(concern => {
+      const suggestion = suggestions[concern];
+
+      const section = document.createElement("div");
+      section.className = "result";
+
+      const heading = document.createElement("h3");
+      heading.textContent = suggestion.title;
+
+      const list = document.createElement("ul");
+
+      suggestion.tips.forEach(tip => {
+        const li = document.createElement("li");
+        li.textContent = tip;
         list.appendChild(li);
       });
-    }
 
-    // SMART Health Link: encrypt the IPS, host it on the public SHL demo API,
-    // then put that short manifest URL in the link. Spec:
-    // https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html
-    async function createHealthLink(data) {
-      var status = document.getElementById("share-status");
-      status.textContent = "Encrypting the summary…";
-      var jose = await import("https://cdn.jsdelivr.net/npm/jose@4.15.5/+esm");
-      var bundle = ipsBundle(data);
-      var keyBytes = crypto.getRandomValues(new Uint8Array(32));
-      var key = base64url(keyBytes);
-      var token = await new jose.CompactEncrypt(new TextEncoder().encode(JSON.stringify(bundle)))
-        .setProtectedHeader({ alg: "dir", enc: "A256GCM", cty: "application/fhir+json" })
-        .encrypt(keyBytes);
+      section.appendChild(heading);
+      section.appendChild(list);
+      results.appendChild(section);
+    });
+  }
 
-      status.textContent = "Hosting the encrypted file…";
-      var created = await fetch("https://api.vaxx.link/api/shl", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: "{}"
-      });
-      if (!created.ok) throw new Error("Could not create a health link (" + created.status + ").");
-      var shl = await created.json();
-      var uploaded = await fetch("https://api.vaxx.link/api/shl/" + encodeURIComponent(shl.id) + "/file", {
-        method: "POST",
-        headers: {
-          "content-type": "application/fhir+json",
-          authorization: "Bearer " + shl.managementToken
+  // Build a FHIR document Bundle
+  function ipsBundle() {
+    const now = new Date().toISOString();
+
+    const composition = {
+      resourceType: "Composition",
+      id: crypto.randomUUID(),
+      status: "final",
+      type: {
+        coding: [{
+          system: "http://loinc.org",
+          code: "60591-5",
+          display: "Patient summary Document"
+        }]
+      },
+      subject: {
+        reference: "urn:uuid:" + patient.id
+      },
+      date: now,
+      title: "SkinWise Patient Health Summary",
+      author: [{
+        reference: "urn:uuid:" + patient.id
+      }],
+      section: [
+        {
+          title: "Conditions",
+          entry: conditions.map(item => ({
+            reference: "urn:uuid:" + item.id
+          }))
         },
-        body: token
-      });
-      if (!uploaded.ok) throw new Error("Could not host the encrypted summary (" + uploaded.status + ").");
+        {
+          title: "Allergies",
+          entry: allergies.map(item => ({
+            reference: "urn:uuid:" + item.id
+          }))
+        },
+        {
+          title: "Observations",
+          entry: observations.map(item => ({
+            reference: "urn:uuid:" + item.id
+          }))
+        },
+        {
+          title: "Medications",
+          entry: medications.map(item => ({
+            reference: "urn:uuid:" + item.id
+          }))
+        },
+        {
+          title: "Immunizations",
+          entry: immunizations.map(item => ({
+            reference: "urn:uuid:" + item.id
+          }))
+        }
+      ]
+    };
 
-      var payload = {
-        url: "https://api.vaxx.link/api/shl/" + shl.id,
-        key: key,
-        label: "International Patient Summary"
-      };
-      var shlink = "shlink:/" + base64url(JSON.stringify(payload));
-      var viewer = "https://viewer.tcpdev.org/shlink.html#" + shlink;
+    const resources = [
+      patient,
+      composition,
+      ...conditions,
+      ...allergies,
+      ...observations,
+      ...medications,
+      ...immunizations
+    ];
 
-      var box = document.getElementById("share-link");
-      box.hidden = false;
-      box.value = viewer;
-      await drawQr(viewer);
-      status.textContent = "Scan this code, or copy the link.";
-    }
-
-    function drawQr(text) {
-      var holder = document.getElementById("qr");
-      holder.style.display = "block";
-      holder.textContent = "";
-      new QRCode(holder, {
-        text: text,
-        width: 240,
-        height: 240,
-        correctLevel: QRCode.CorrectLevel.L
-      });
-    }
-
-    function ipsBundle(data) {
-      var patient = data.patient;
-      var entries = [entry(patient)];
-      var problems = data.problems.map(entry);
-      var allergies = data.allergies.map(entry);
-      var medications = data.medications.map(entry);
-      var immunizations = data.immunizations.map(entry);
-      var results = data.results.map(entry);
-      entries = entries.concat(problems, allergies, medications, immunizations, results);
-
-      var composition = {
-        resourceType: "Composition",
-        status: "final",
-        type: loinc("60591-5", "Patient summary Document"),
-        subject: { reference: "urn:uuid:" + patient.id },
-        date: new Date().toISOString(),
-        title: "International Patient Summary",
-        author: [{ display: "SMART Patient App" }],
-        section: [
-          section("Problems", "11450-4", problems),
-          section("Allergies and intolerances", "48765-2", allergies),
-          section("Medications", "10160-0", medications),
-          section("Immunizations", "11369-6", immunizations),
-          section("Results", "30954-2", results)
-        ]
-      };
-      entries.unshift(entry(composition));
+    const entries = resources.map(resource => {
+      if (!resource.id) {
+        resource.id = crypto.randomUUID();
+      }
 
       return {
-        resourceType: "Bundle",
-        type: "document",
-        timestamp: new Date().toISOString(),
-        entry: entries
+        fullUrl: "urn:uuid:" + resource.id,
+        resource: resource
       };
+    });
+
+    // Use the generated resource IDs in Composition references
+    composition.subject.reference = "urn:uuid:" + patient.id;
+    composition.author[0].reference = "urn:uuid:" + patient.id;
+
+    return {
+      resourceType: "Bundle",
+      id: crypto.randomUUID(),
+      type: "document",
+      timestamp: now,
+      entry: entries
+    };
+  }
+
+  // Download the FHIR Bundle as JSON
+  function downloadIPS() {
+    if (!patient) {
+      document.getElementById("exportStatus").textContent =
+        "Connect to a patient record before exporting.";
+      return;
     }
 
-    function entry(resource) {
-      if (!resource.id) resource.id = crypto.randomUUID();
-      return { fullUrl: "urn:uuid:" + resource.id, resource: resource };
-    }
+    try {
+      const bundle = ipsBundle();
 
-    function section(title, code, entries) {
-      var section = { title: title, code: loinc(code, title) };
-      if (entries.length) {
-        section.entry = entries.map(function (item) { return { reference: item.fullUrl }; });
-      } else {
-        section.emptyReason = { text: "No information available" };
-      }
-      return section;
-    }
+      const file = new Blob(
+        [JSON.stringify(bundle, null, 2)],
+        { type: "application/fhir+json" }
+      );
 
-    function loinc(code, display) {
-      return { coding: [{ system: "http://loinc.org", code: code, display: display }] };
-    }
+      const url = URL.createObjectURL(file);
+      const link = document.createElement("a");
 
-    function codeText(codeable) {
-      if (!codeable) return "";
-      if (codeable.text) return codeable.text;
-      var coding = (codeable.coding || [])[0];
-      return (coding && (coding.display || coding.code)) || "";
-    }
+      link.href = url;
+      link.download = "SkinWise-Health-Summary.json";
 
-    function medicationName(resource) {
-      return codeText(resource.medicationCodeableConcept)
-        || (resource.medicationReference && resource.medicationReference.display)
-        || "Medication";
-    }
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
 
-    function resultLine(resource) {
-      var name = codeText(resource.code) || "Result";
-      var quantity = resource.valueQuantity;
-      if (quantity && quantity.value != null) {
-        return name + ": " + quantity.value + (quantity.unit ? " " + quantity.unit : "");
-      }
-      if (resource.valueString) return name + ": " + resource.valueString;
-      return name;
-    }
+      URL.revokeObjectURL(url);
 
-    function formatName(patient) {
-      var names = Array.isArray(patient.name) ? patient.name : [];
-      var name = names.filter(function (item) { return item.use === "official"; })[0] || names[0];
-      if (!name) return "Name not recorded";
-      if (name.text) return name.text;
-      var given = Array.isArray(name.given) ? name.given.join(" ") : "";
-      return (given + " " + (name.family || "")).trim() || "Name not recorded";
-    }
+      document.getElementById("exportStatus").textContent =
+        "Your FHIR health summary has been generated.";
 
-    function formatAge(birthDate) {
-      if (!birthDate) return "age not recorded";
-      var parts = birthDate.split("-");
-      var year = Number(parts[0]);
-      var month = Number(parts[1] || 1) - 1;
-      var day = Number(parts[2] || 1);
-      var today = new Date();
-      var age = today.getFullYear() - year;
-      if (today.getMonth() < month || (today.getMonth() === month && today.getDate() < day)) age -= 1;
-      return age + " years";
-    }
+    } catch (error) {
+      console.error("Export error:", error);
 
-    function base64url(value) {
-      var bytes = typeof value === "string" ? new TextEncoder().encode(value) : value;
-      var binary = "";
-      bytes.forEach(function (byte) { binary += String.fromCharCode(byte); });
-      return btoa(binary).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+      document.getElementById("exportStatus").textContent =
+        "Unable to create the health summary.";
     }
+  }
 
-    function showError(error) {
-      var node = document.getElementById("error");
-      node.hidden = false;
-      node.textContent = (error && error.message) || String(error);
+  function signOut() {
+    if (client) {
+      FHIR.oauth2.authorize({
+        clientId: client.state.clientId,
+        redirectUri: window.location.origin
+      });
     }
-  </script>
+  }
+
+  initializeApp();
+</script>
+
 </body>
 </html>
