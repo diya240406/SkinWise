@@ -10,11 +10,7 @@
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: Arial, sans-serif;
@@ -29,6 +25,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 15px;
     }
 
     .logo {
@@ -38,10 +35,7 @@
       color: #405b46;
     }
 
-    header p {
-      font-size: 13px;
-      color: #647466;
-    }
+    header p { font-size: 13px; color: #647466; }
 
     main {
       max-width: 1000px;
@@ -49,9 +43,7 @@
       padding: 0 20px;
     }
 
-    .welcome {
-      margin-bottom: 28px;
-    }
+    .welcome { margin-bottom: 28px; }
 
     h1 {
       color: #405b46;
@@ -71,10 +63,7 @@
       margin-bottom: 8px;
     }
 
-    .subtitle {
-      color: #758075;
-      font-size: 14px;
-    }
+    .subtitle { color: #758075; font-size: 14px; }
 
     .card {
       background: white;
@@ -139,14 +128,8 @@
       font-size: 14px;
     }
 
-    button:hover {
-      background: #405b46;
-    }
-
-    button:disabled {
-      opacity: .5;
-      cursor: not-allowed;
-    }
+    button:hover { background: #405b46; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
 
     .secondary {
       background: #e8ede4;
@@ -161,9 +144,7 @@
       margin-top: 13px;
     }
 
-    .result ul {
-      padding-left: 20px;
-    }
+    .result ul { padding-left: 20px; }
 
     .data-list {
       padding-left: 20px;
@@ -171,9 +152,7 @@
       font-size: 14px;
     }
 
-    .data-list li {
-      margin-bottom: 5px;
-    }
+    .data-list li { margin-bottom: 5px; }
 
     .status {
       color: #68776b;
@@ -212,14 +191,13 @@
       border-radius: 10px;
     }
 
-    #qr img, #qr canvas {
-      display: block;
-    }
+    #qr img, #qr canvas { display: block; }
 
     .error {
       color: #a52c2c;
       margin-top: 12px;
       font-size: 14px;
+      overflow-wrap: anywhere;
     }
 
     footer {
@@ -229,22 +207,13 @@
       padding: 25px;
     }
 
-    [hidden] {
-      display: none !important;
-    }
+    [hidden] { display: none !important; }
 
     @media(max-width:600px) {
-      header {
-        padding: 20px;
-      }
-
-      h1 {
-        font-size: 26px;
-      }
-
-      .card {
-        padding: 18px;
-      }
+      header { padding: 20px; }
+      h1 { font-size: 26px; }
+      .card { padding: 18px; }
+      header p { text-align: right; }
     }
   </style>
 </head>
@@ -260,7 +229,6 @@
 </header>
 
 <main>
-
   <section class="welcome">
     <h1>Your skin, understood.</h1>
     <p class="subtitle">
@@ -276,29 +244,31 @@
       and explore your skincare dashboard.
     </p>
     <br>
-    <button onclick="location.href='./launch.html'">
+    <button type="button" onclick="location.href='./launch.html'">
       Sign in to SkinWise
     </button>
+  </section>
+
+  <section id="loading" class="card" hidden>
+    <h2>Connecting to your health record...</h2>
+    <p class="subtitle">Please wait while SkinWise retrieves your information.</p>
   </section>
 
   <section id="record" hidden>
 
     <section class="card">
       <h2>Your Patient Information</h2>
-
       <div class="patient-grid">
         <div class="info-box">
           <strong>Patient Name</strong>
           <span id="identity">Loading...</span>
         </div>
-
         <div class="info-box">
           <strong>Patient ID</strong>
           <span id="patient-id">Loading...</span>
         </div>
       </div>
-
-      <p id="connection-status" class="status">
+      <p id="connection-status" class="status" aria-live="polite">
         Successfully connected to your health record.
       </p>
     </section>
@@ -310,36 +280,19 @@
       </p>
 
       <div class="concerns">
-        <label class="concern">
-          <input type="checkbox" value="acne"> Acne
-        </label>
-
-        <label class="concern">
-          <input type="checkbox" value="dryness"> Dryness
-        </label>
-
-        <label class="concern">
-          <input type="checkbox" value="oiliness"> Oiliness
-        </label>
-
-        <label class="concern">
-          <input type="checkbox" value="dark spots"> Dark spots
-        </label>
-
-        <label class="concern">
-          <input type="checkbox" value="redness"> Redness
-        </label>
-
-        <label class="concern">
-          <input type="checkbox" value="sensitivity"> Sensitivity
-        </label>
+        <label class="concern"><input type="checkbox" value="acne"> Acne</label>
+        <label class="concern"><input type="checkbox" value="dryness"> Dryness</label>
+        <label class="concern"><input type="checkbox" value="oiliness"> Oiliness</label>
+        <label class="concern"><input type="checkbox" value="dark spots"> Dark spots</label>
+        <label class="concern"><input type="checkbox" value="redness"> Redness</label>
+        <label class="concern"><input type="checkbox" value="sensitivity"> Sensitivity</label>
       </div>
 
       <button id="suggestions-button" type="button">
         View My Skincare Suggestions
       </button>
 
-      <div id="routine-results"></div>
+      <div id="routine-results" aria-live="polite"></div>
 
       <div class="notice">
         These suggestions are general skincare education,
@@ -377,23 +330,16 @@
     <section class="card">
       <h2>Share Your Health Summary</h2>
       <p class="subtitle">
-        Securely create a SMART Health Link for your
-        International Patient Summary.
+        Create a SMART Health Link for your International Patient Summary.
       </p>
 
       <br>
-      <button id="share" type="button">
-        Create Health Link
-      </button>
+      <button id="share" type="button">Create Health Link</button>
 
       <p id="share-status" class="status" aria-live="polite"></p>
 
-      <textarea
-        id="share-link"
-        hidden
-        readonly
-        aria-label="Your SMART Health Link"
-      ></textarea>
+      <textarea id="share-link" hidden readonly
+        aria-label="Your SMART Health Link"></textarea>
 
       <div id="qr" aria-label="QR code for your health link"></div>
 
@@ -403,20 +349,15 @@
 
       <div class="notice">
         Your health summary contains personal health information.
-        Only share your link with people you trust. Anyone who
-        obtains the link and its encryption key may be able to
-        access the shared summary.
+        Only share your link with people you trust. Anyone who obtains
+        the link and its encryption key may be able to access the summary.
       </div>
     </section>
 
-    <button id="sign-out" class="secondary" type="button">
-      Sign Out
-    </button>
-
+    <button id="sign-out" class="secondary" type="button">Sign Out</button>
   </section>
 
-  <p id="error" class="error" hidden></p>
-
+  <p id="error" class="error" hidden role="alert"></p>
 </main>
 
 <footer>
@@ -424,6 +365,8 @@
 </footer>
 
 <script>
+  "use strict";
+
   var summary = null;
 
   var params = new URLSearchParams(location.search);
@@ -432,78 +375,88 @@
     params.has("error") ||
     params.has("state");
 
-  // SMART on FHIR authentication
+  // Start SMART authentication session and load the patient record.
   FHIR.oauth2.ready()
-    .then(loadSummary)
-    .then(showSummary)
+    .then(function(client) {
+      document.getElementById("signed-out").hidden = true;
+      document.getElementById("loading").hidden = false;
+      return loadSummary(client);
+    })
+    .then(function(data) {
+      document.getElementById("loading").hidden = true;
+      showSummary(data);
+    })
     .catch(function(error) {
+      document.getElementById("loading").hidden = true;
+
       if (cameBackFromAuth) {
         showError(error);
       }
     });
 
-  // Sign out
-  document.getElementById("sign-out").addEventListener(
-    "click",
-    function() {
-      sessionStorage.clear();
-      location.href = "./";
-    }
-  );
+  // Sign out.
+  document.getElementById("sign-out").addEventListener("click", function() {
+    sessionStorage.clear();
+    location.href = "./";
+  });
 
-  // Skincare suggestions
+  // Skincare suggestions.
   document.getElementById("suggestions-button")
     .addEventListener("click", generateRoutine);
 
-  // SMART Health Link creation
-  document.getElementById("share").addEventListener(
-    "click",
-    function() {
-      var button = document.getElementById("share");
+  // Create SMART Health Link.
+  document.getElementById("share").addEventListener("click", async function() {
+    var button = document.getElementById("share");
+    var status = document.getElementById("share-status");
 
-      button.disabled = true;
-
-      createHealthLink(summary)
-        .catch(function(error) {
-          document.getElementById("share-status").textContent =
-            "Error: " + (error.message || String(error));
-        })
-        .finally(function() {
-          button.disabled = false;
-        });
+    if (!summary) {
+      status.textContent = "Patient information is not available yet.";
+      return;
     }
-  );
 
-  // Copy share link
-  document.getElementById("copy-link").addEventListener(
-    "click",
-    async function() {
-      var link = document.getElementById("share-link").value;
+    button.disabled = true;
+    status.textContent = "Preparing your health summary...";
 
-      try {
-        await navigator.clipboard.writeText(link);
-        document.getElementById("share-status").textContent =
-          "Share link copied!";
-      } catch(error) {
-        document.getElementById("share-status").textContent =
-          "Please select and copy the link manually.";
-      }
+    try {
+      await createHealthLink(summary);
+    } catch(error) {
+      status.textContent = "Error: " + (error.message || String(error));
+    } finally {
+      button.disabled = false;
     }
-  );
+  });
 
-  // Retrieve patient information and FHIR resources
+  // Copy the generated link.
+  document.getElementById("copy-link").addEventListener("click", async function() {
+    var link = document.getElementById("share-link").value;
+    var status = document.getElementById("share-status");
+
+    try {
+      await navigator.clipboard.writeText(link);
+      status.textContent = "Share link copied!";
+    } catch(error) {
+      document.getElementById("share-link").focus();
+      document.getElementById("share-link").select();
+      status.textContent = "Select and copy the link manually.";
+    }
+  });
+
+  // Retrieve the patient and their FHIR resources.
   function loadSummary(client) {
-    var id = client.patient.id;
+    var patientId = client.patient.id;
+
+    if (!patientId) {
+      throw new Error("No patient was returned by the SMART launch.");
+    }
 
     return Promise.all([
       client.patient.read(),
-      search(client, "Condition", id),
-      search(client, "AllergyIntolerance", id),
-      search(client, "MedicationRequest", id),
-      search(client, "Immunization", id),
-      search(client, "Observation", id)
+      search(client, "Condition", patientId),
+      search(client, "AllergyIntolerance", patientId),
+      search(client, "MedicationRequest", patientId),
+      search(client, "Immunization", patientId),
+      search(client, "Observation", patientId)
     ]).then(function(rows) {
-
       summary = {
         patient: rows[0],
         problems: rows[1],
@@ -517,35 +470,34 @@
     });
   }
 
+  // Retrieve one type of FHIR resource.
   function search(client, type, patientId) {
-    return client.request(
-      type + "?patient=" + encodeURIComponent(patientId) + "&_count=20"
-    ).then(function(bundle) {
+    var query = type + "?patient=" +
+      encodeURIComponent(patientId) + "&_count=20";
 
-      return ((bundle && bundle.entry) || [])
-        .map(function(entry) {
-          return entry.resource;
-        })
-        .filter(Boolean);
-
-    }).catch(function(error) {
-      console.warn("Unable to retrieve " + type, error);
-      return [];
-    });
+    return client.request(query)
+      .then(function(bundle) {
+        return ((bundle && bundle.entry) || [])
+          .map(function(item) {
+            return item.resource;
+          })
+          .filter(Boolean);
+      })
+      .catch(function(error) {
+        console.warn("Unable to retrieve " + type, error);
+        return [];
+      });
   }
 
-  // Display patient information
+  // Display the retrieved patient record.
   function showSummary(data) {
     document.getElementById("signed-out").hidden = true;
     document.getElementById("record").hidden = false;
 
     var patient = data.patient;
 
-    document.getElementById("identity").textContent =
-      formatName(patient);
-
-    document.getElementById("patient-id").textContent =
-      patient.id || "Unavailable";
+    document.getElementById("identity").textContent = formatName(patient);
+    document.getElementById("patient-id").textContent = patient.id || "Unavailable";
 
     document.getElementById("connection-status").textContent =
       "Successfully connected to your health record.";
@@ -567,11 +519,12 @@
     fillList("results", data.results, resultLine);
   }
 
-  function fillList(id, items, label) {
+  // Safely populate a list.
+  function fillList(id, items, labelFunction) {
     var list = document.getElementById(id);
     list.textContent = "";
 
-    if (!items.length) {
+    if (!items || items.length === 0) {
       var empty = document.createElement("li");
       empty.textContent = "No information recorded.";
       list.appendChild(empty);
@@ -580,17 +533,15 @@
 
     items.forEach(function(item) {
       var li = document.createElement("li");
-      li.textContent = label(item) || "Information recorded";
+      li.textContent = labelFunction(item) || "Information recorded";
       list.appendChild(li);
     });
   }
 
-  // Generate general skincare suggestions
+  // Generate general skincare suggestions based on selected concerns.
   function generateRoutine() {
     var selected = Array.from(
-      document.querySelectorAll(
-        ".concerns input:checked"
-      )
+      document.querySelectorAll(".concern input:checked")
     ).map(function(input) {
       return input.value;
     });
@@ -599,8 +550,7 @@
     output.textContent = "";
 
     if (selected.length === 0) {
-      output.textContent =
-        "Please select at least one skin concern.";
+      output.textContent = "Please select at least one skin concern.";
       return;
     }
 
@@ -613,7 +563,6 @@
           "Choose non-comedogenic moisturizer and sunscreen."
         ]
       },
-
       dryness: {
         title: "Dryness",
         tips: [
@@ -622,7 +571,6 @@
           "Avoid excessively hot water and harsh exfoliation."
         ]
       },
-
       oiliness: {
         title: "Oiliness",
         tips: [
@@ -631,7 +579,6 @@
           "Avoid repeatedly washing or stripping your skin."
         ]
       },
-
       "dark spots": {
         title: "Dark Spots",
         tips: [
@@ -640,7 +587,6 @@
           "Discuss persistent pigmentation with a dermatologist."
         ]
       },
-
       redness: {
         title: "Redness",
         tips: [
@@ -649,11 +595,10 @@
           "Seek professional advice if redness persists."
         ]
       },
-
       sensitivity: {
         title: "Sensitivity",
         tips: [
-          "Choose gentle, fragrance-free products.",
+          "Choose gentle, fragrance-free skincare products.",
           "Introduce new products one at a time.",
           "Patch test new products before regular use."
         ]
@@ -662,7 +607,6 @@
 
     selected.forEach(function(concern) {
       var suggestion = suggestions[concern];
-
       var section = document.createElement("div");
       section.className = "result";
 
@@ -683,9 +627,9 @@
     });
   }
 
-  // SMART Health Link creation
+  // Create an encrypted SMART Health Link using the starter app's service.
   async function createHealthLink(data) {
-    if (!data) {
+    if (!data || !data.patient) {
       throw new Error("Patient information is not available.");
     }
 
@@ -699,14 +643,11 @@
 
     var bundle = ipsBundle(data);
 
-    // Generate a random 32-byte encryption key
-    var keyBytes = crypto.getRandomValues(
-      new Uint8Array(32)
-    );
-
+    // Generate a random 256-bit encryption key.
+    var keyBytes = crypto.getRandomValues(new Uint8Array(32));
     var key = base64url(keyBytes);
 
-    // Encrypt the FHIR Bundle
+    // Encrypt the IPS Bundle using JWE.
     var token = await new jose.CompactEncrypt(
       new TextEncoder().encode(JSON.stringify(bundle))
     )
@@ -719,22 +660,18 @@
 
     status.textContent = "Creating your secure health link...";
 
-    // Create a share record
-    var created = await fetch(
-      "https://api.vaxx.link/api/shl",
-      {
-        method: "POST",
-        headers: {
-          "content-type": "application/json"
-        },
-        body: "{}"
-      }
-    );
+    // Create a sharing record on the original starter app's SHL server.
+    var created = await fetch("https://api.vaxx.link/api/shl", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json"
+      },
+      body: "{}"
+    });
 
     if (!created.ok) {
       throw new Error(
-        "Could not create a health link (" +
-        created.status + ")."
+        "Could not create a health link (" + created.status + ")."
       );
     }
 
@@ -748,7 +685,7 @@
 
     status.textContent = "Uploading encrypted health summary...";
 
-    // Upload encrypted JWE file
+    // Upload the encrypted file.
     var uploaded = await fetch(
       "https://api.vaxx.link/api/shl/" +
       encodeURIComponent(shl.id) + "/file",
@@ -756,7 +693,7 @@
         method: "POST",
         headers: {
           "content-type": "application/fhir+json",
-          authorization: "Bearer " + shl.managementToken
+          "authorization": "Bearer " + shl.managementToken
         },
         body: token
       }
@@ -769,27 +706,24 @@
       );
     }
 
-    // Construct SMART Health Link payload
+    // Construct the SMART Health Link payload.
     var payload = {
       url: "https://api.vaxx.link/api/shl/" + shl.id,
       key: key,
       label: "SkinWise International Patient Summary"
     };
 
-    var shlink = "shlink:/" + base64url(
-      JSON.stringify(payload)
-    );
+    var shlink = "shlink:/" + base64url(JSON.stringify(payload));
 
     var viewer =
       "https://viewer.tcpdev.org/shlink.html#" + shlink;
 
-    // Display the shareable link
+    // Display the link.
     var box = document.getElementById("share-link");
-
     box.hidden = false;
     box.value = viewer;
 
-    // Generate QR code
+    // Display the QR code.
     await drawQr(viewer);
 
     document.getElementById("copy-link").hidden = false;
@@ -798,33 +732,49 @@
       "Your health link is ready! Scan the QR code or copy the link.";
   }
 
+  // Generate a QR code.
   function drawQr(text) {
-    var holder = document.getElementById("qr");
+    return new Promise(function(resolve, reject) {
+      var holder = document.getElementById("qr");
 
-    holder.style.display = "block";
-    holder.textContent = "";
+      if (typeof QRCode === "undefined") {
+        reject(new Error("The QR code library did not load."));
+        return;
+      }
 
-    new QRCode(holder, {
-      text: text,
-      width: 240,
-      height: 240,
-      correctLevel: QRCode.CorrectLevel.L
+      holder.style.display = "block";
+      holder.textContent = "";
+
+      try {
+        new QRCode(holder, {
+          text: text,
+          width: 240,
+          height: 240,
+          correctLevel: QRCode.CorrectLevel.L
+        });
+
+        resolve();
+      } catch(error) {
+        reject(error);
+      }
     });
   }
 
-  // Assemble International Patient Summary
+  // Assemble a FHIR document Bundle representing the patient summary.
   function ipsBundle(data) {
     var patient = data.patient;
 
-    var entries = [entry(patient)];
+    // Create unique Bundle fullUrls without changing the original FHIR IDs.
+    var patientEntry = makeEntry(patient);
+    var problems = data.problems.map(makeEntry);
+    var allergies = data.allergies.map(makeEntry);
+    var medications = data.medications.map(makeEntry);
+    var immunizations = data.immunizations.map(makeEntry);
+    var results = data.results.map(makeEntry);
 
-    var problems = data.problems.map(entry);
-    var allergies = data.allergies.map(entry);
-    var medications = data.medications.map(entry);
-    var immunizations = data.immunizations.map(entry);
-    var results = data.results.map(entry);
-
-    entries = entries.concat(
+    var allEntries = [
+      patientEntry
+    ].concat(
       problems,
       allergies,
       medications,
@@ -834,10 +784,11 @@
 
     var composition = {
       resourceType: "Composition",
+      id: crypto.randomUUID(),
       status: "final",
       type: loinc("60591-5", "Patient summary Document"),
       subject: {
-        reference: "urn:uuid:" + patient.id
+        reference: patientEntry.fullUrl
       },
       date: new Date().toISOString(),
       title: "SkinWise International Patient Summary",
@@ -845,43 +796,47 @@
         display: "SkinWise"
       }],
       section: [
-        section("Problems", "11450-4", problems),
-        section("Allergies and intolerances", "48765-2", allergies),
-        section("Medications", "10160-0", medications),
-        section("Immunizations", "11369-6", immunizations),
-        section("Results", "30954-2", results)
+        makeSection("Problems", "11450-4", problems),
+        makeSection("Allergies and intolerances", "48765-2", allergies),
+        makeSection("Medications", "10160-0", medications),
+        makeSection("Immunizations", "11369-6", immunizations),
+        makeSection("Results", "30954-2", results)
       ]
     };
 
-    // Composition must be the first entry in a document Bundle
-    entries.unshift(entry(composition));
+    var compositionEntry = {
+      fullUrl: "urn:uuid:" + composition.id,
+      resource: composition
+    };
 
+    // A document Bundle must begin with its Composition resource.
     return {
       resourceType: "Bundle",
+      id: crypto.randomUUID(),
       type: "document",
       timestamp: new Date().toISOString(),
-      entry: entries
+      entry: [compositionEntry].concat(allEntries)
     };
   }
 
-  function entry(resource) {
-    if (!resource.id) {
-      resource.id = crypto.randomUUID();
-    }
+  // Create a Bundle entry with a unique UUID reference.
+  function makeEntry(resource) {
+    var copy = JSON.parse(JSON.stringify(resource));
 
     return {
-      fullUrl: "urn:uuid:" + resource.id,
-      resource: resource
+      fullUrl: "urn:uuid:" + crypto.randomUUID(),
+      resource: copy
     };
   }
 
-  function section(title, code, entries) {
+  // Build a Composition section.
+  function makeSection(title, code, entries) {
     var result = {
       title: title,
       code: loinc(code, title)
     };
 
-    if (entries.length) {
+    if (entries.length > 0) {
       result.entry = entries.map(function(item) {
         return {
           reference: item.fullUrl
@@ -896,6 +851,7 @@
     return result;
   }
 
+  // Create a LOINC-coded value.
   function loinc(code, display) {
     return {
       coding: [{
@@ -906,6 +862,7 @@
     };
   }
 
+  // Extract a readable display from a CodeableConcept.
   function codeText(codeable) {
     if (!codeable) return "";
 
@@ -938,18 +895,20 @@
       return name + ": " + resource.valueString;
     }
 
+    if (resource.valueBoolean != null) {
+      return name + ": " + resource.valueBoolean;
+    }
+
     return name;
   }
 
+  // Format the patient's name.
   function formatName(patient) {
-    var names = Array.isArray(patient.name)
-      ? patient.name
-      : [];
+    var names = Array.isArray(patient.name) ? patient.name : [];
 
-    var name =
-      names.filter(function(item) {
-        return item.use === "official";
-      })[0] || names[0];
+    var name = names.filter(function(item) {
+      return item.use === "official";
+    })[0] || names[0];
 
     if (!name) return "Name not recorded";
     if (name.text) return name.text;
@@ -958,11 +917,11 @@
       ? name.given.join(" ")
       : "";
 
-    return (
-      given + " " + (name.family || "")
-    ).trim() || "Name not recorded";
+    return (given + " " + (name.family || "")).trim() ||
+      "Name not recorded";
   }
 
+  // Encode a string or byte array as Base64URL.
   function base64url(value) {
     var bytes = typeof value === "string"
       ? new TextEncoder().encode(value)
@@ -980,9 +939,11 @@
       .replace(/\//g, "_");
   }
 
+  // Display authentication or application errors.
   function showError(error) {
     var node = document.getElementById("error");
     node.hidden = false;
+
     node.textContent =
       (error && error.message) || String(error);
   }
