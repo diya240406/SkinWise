@@ -377,6 +377,9 @@
 
 var summary = null;
 
+// Track individual FHIR resource retrieval failures.
+var retrievalErrors = {};
+
 // Check whether the user has returned from SMART authentication.
 var params = new URLSearchParams(location.search);
 
@@ -414,8 +417,6 @@ function startSmartSession() {
 // SIGN OUT
 document.getElementById("sign-out").addEventListener("click", function() {
   sessionStorage.clear();
-
-  // Return directly to SMART launch.
   window.location.replace("./launch.html");
 });
 
@@ -439,6 +440,7 @@ document.getElementById("share").addEventListener("click", async function() {
   try {
     await createHealthLink(summary);
   } catch(error) {
+    console.error("Health link error:", error);
     status.textContent = "Error: " + (error.message || String(error));
   } finally {
     button.disabled = false;
@@ -472,7 +474,9 @@ document.getElementById("download-summary").addEventListener("click", function()
     link.click();
     link.remove();
 
-    URL.revokeObjectURL(url);
+    setTimeout(function() {
+      URL.revokeObjectURL(url);
+    }, 1000);
 
     status.textContent = "Your FHIR health summary has been downloaded.";
   } catch(error) {
@@ -503,6 +507,9 @@ function loadSummary(client) {
   if (!patientId) {
     throw new Error("No patient was returned by the SMART launch.");
   }
+
+  // Reset retrieval errors for each new session.
+  retrievalErrors = {};
 
   return Promise.all([
     client.patient.read(),
@@ -540,6 +547,11 @@ function search(client, type, patientId) {
     })
     .catch(function(error) {
       console.warn("Unable to retrieve " + type, error);
+
+      // Record that the request failed instead of treating it
+      // as a successful request with no records.
+      retrievalErrors[type] = true;
+
       return [];
     });
 }
@@ -554,42 +566,59 @@ function showSummary(data) {
   document.getElementById("identity").textContent = formatName(patient);
   document.getElementById("patient-id").textContent = patient.id || "Unavailable";
 
+  var hasErrors = Object.keys(retrievalErrors).length > 0;
+
   document.getElementById("connection-status").textContent =
-    "Successfully connected to your health record.";
+    hasErrors
+      ? "Connected to your health record. Some information could not be retrieved."
+      : "Successfully connected to your health record.";
 
   fillList("problems", data.problems, function(item) {
     return codeText(item.code);
-  });
+  }, retrievalErrors.Condition);
 
   fillList("allergies", data.allergies, function(item) {
     return codeText(item.code);
-  });
+  }, retrievalErrors.AllergyIntolerance);
 
-  fillList("medications", data.medications, medicationName);
+  fillList("medications", data.medications, medicationName,
+    retrievalErrors.MedicationRequest);
 
   fillList("immunizations", data.immunizations, function(item) {
     return codeText(item.vaccineCode);
-  });
+  }, retrievalErrors.Immunization);
 
-  fillList("results", data.results, resultLine);
+  fillList("results", data.results, resultLine,
+    retrievalErrors.Observation);
 }
 
 // POPULATE LISTS
-function fillList(id, items, labelFunction) {
+function fillList(id, items, labelFunction, unavailable) {
   var list = document.getElementById(id);
   list.textContent = "";
 
+  var li = document.createElement("li");
+
+  if (unavailable) {
+    li.textContent =
+      "Information unavailable. The health record could not be retrieved.";
+    list.appendChild(li);
+    return;
+  }
+
   if (!items || items.length === 0) {
-    var empty = document.createElement("li");
-    empty.textContent = "No information recorded.";
-    list.appendChild(empty);
+    li.textContent = "No information recorded.";
+    list.appendChild(li);
     return;
   }
 
   items.forEach(function(item) {
-    var li = document.createElement("li");
-    li.textContent = labelFunction(item) || "Information recorded";
-    list.appendChild(li);
+    var itemElement = document.createElement("li");
+
+    itemElement.textContent =
+      labelFunction(item) || "Information recorded";
+
+    list.appendChild(itemElement);
   });
 }
 
@@ -806,7 +835,7 @@ function drawQr(text) {
         text: text,
         width: 240,
         height: 240,
-        correctLevel: QRCode.CorrectLevel.L
+        correctLevel: QRCode.CorrectLevel.M
       });
 
       resolve();
@@ -1001,7 +1030,6 @@ function showError(error) {
   node.textContent =
     (error && error.message) || String(error);
 }
-
 </script>
 
 </body>
