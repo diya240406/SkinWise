@@ -1,14 +1,16 @@
-
 # SkinWise
+
 ### Patient-Centered Skincare Education and Health Information
 
 SkinWise is a patient-facing SMART on FHIR application that allows individuals to connect their electronic health records, review their health information, explore general skincare education, and create a shareable health summary.
 
 The application runs as static files on GitHub Pages and connects to the SMART Health IT R4 sandbox, which provides synthetic patient records for testing.
 
-**App:** [INSERT YOUR DEPLOYED GITHUB PAGES URL]
+**Live Application:** https://diya240406.github.io/SkinWise/
 
-**Repository:** [INSERT YOUR GITHUB REPOSITORY URL]
+**GitHub Repository:** https://github.com/diya240406/SkinWise
+
+**SMART Health IT Launch Website:** https://launch.smarthealthit.org/
 
 ---
 
@@ -16,21 +18,21 @@ The application runs as static files on GitHub Pages and connects to the SMART H
 
 | Item | Value |
 |---|---|
-| First URL to open | Your deployed GitHub Pages URL |
+| Application URL | https://diya240406.github.io/SkinWise/ |
 | Sandbox | SMART Health IT R4 sandbox |
 | FHIR version | R4 |
 | Launch mode | Standalone patient launch |
 | Client ID | `my_web_app` |
-| Redirect URI | `index.html` |
+| Redirect URI | `https://diya240406.github.io/SkinWise/index.html` |
 | Settings to enter | None. The SMART configuration is already included in `launch.html`. |
 
 ### Steps
 
-1. Open the deployed SkinWise website.
+1. Open the deployed SkinWise website: https://diya240406.github.io/SkinWise/
 2. The application automatically redirects to `launch.html`, which starts the SMART authorization process.
-3. The browser opens the SMART Health IT sandbox.
+3. The browser opens the SMART Health IT sandbox patient-login page.
 4. Select a synthetic patient when prompted and complete the sandbox authorization.
-5. The sandbox redirects the browser to `index.html`.
+5. The sandbox redirects the browser to the SkinWise `index.html` page.
 6. SkinWise completes the authorization process and retrieves the selected patient's information.
 7. The dashboard displays the patient's name, patient ID, health summary, and skincare education features.
 8. Select one or more skin concerns and choose **View My Skincare Suggestions**.
@@ -40,7 +42,7 @@ The application runs as static files on GitHub Pages and connects to the SMART H
 12. Select **Copy Share Link** to copy the generated link.
 13. Select **Sign Out** to end the current app session and return to the SMART launch.
 
-If authentication fails, return to the first URL and restart the launch process.
+If authentication fails, return to the application URL and restart the launch process.
 
 ---
 
@@ -123,7 +125,7 @@ The application uses `fhirclient.js` version 3.0.1, loaded through jsDelivr.
 | Launch type | Standalone patient launch |
 | FHIR server base URL (`iss`) | `sandboxIss`, constructed in `launch.html` using the SMART Health IT R4 simulation endpoint and encoded launch options |
 | Client ID | `my_web_app` |
-| Redirect URI | `index.html` |
+| Redirect URI | `https://diya240406.github.io/SkinWise/index.html` |
 | Authentication scopes | `launch/patient openid fhirUser` |
 | Patient resource scope | `patient/Patient.read` |
 | Clinical resource scopes | `patient/Condition.read patient/AllergyIntolerance.read patient/MedicationRequest.read patient/Immunization.read patient/Observation.read` |
